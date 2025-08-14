@@ -1,73 +1,93 @@
-# Project Analysis: `native-sizing` - A Modular C++ Framework for Network Traffic Sizing
+# A Modular C++ Architecture for Network Traffic Sizing and Analysis
 
 ## Abstract
 
-This report details the architectural design and functional overview of `native-sizing`, a C++ application engineered for comprehensive network traffic analysis and resource sizing. Diverging from conventional monolithic C++ development, `native-sizing` adopts a highly modular, framework-inspired architecture, akin to modern web frameworks such as Laravel. This design paradigm facilitates clear separation of concerns across application entry points, core business logic, data models, configuration management, and auxiliary scripting, thereby significantly enhancing maintainability, scalability, and cross-platform adaptability.
+This paper presents the architecture of `native-sizing`, a C++ application designed for network traffic analysis and resource sizing. The system employs a modular, framework-inspired design that diverges from traditional monolithic C++ structures. By enforcing a clear separation of concerns (SoC), the architecture enhances maintainability, scalability, and cross-platform portability. Key architectural layers include the Application, Controller, and Model layers, supported by externalized configuration management and automated scripting utilities. This document provides a detailed exposition of the system architecture, its operational workflow, and the build environment.
 
 ## I. Introduction
 
-The increasing complexity of network infrastructures necessitates robust tools for traffic analysis and resource estimation. The `native-sizing` project addresses this need by providing a C++-based solution capable of processing Packet Capture (PCAP) files to derive critical sizing metrics. A key distinguishing feature of `native-sizing` is its architectural philosophy, which prioritizes modularity and extensibility. This document elucidates the system's architecture, delineates the responsibilities of its constituent modules, and outlines the typical operational workflow.
+The escalating complexity of network systems requires sophisticated tools for performance analysis and resource estimation. The `native-sizing` project fulfills this requirement by providing a high-performance C++ solution for deriving critical sizing metrics from Packet Capture (PCAP) files. The cornerstone of `native-sizing` is its architectural philosophy, which prioritizes modularity and extensibility, drawing parallels to modern software frameworks. This paper elucidates the system's layered architecture, defines the responsibilities of its constituent modules, and details the operational workflow.
 
 ## II. System Architecture
 
-The `native-sizing` system is structured into several distinct layers, each with well-defined responsibilities, promoting a decoupled and maintainable codebase. Figure 1 illustrates the high-level architectural components.
+The `native-sizing` system is decomposed into several distinct layers, each with precisely defined responsibilities to foster a decoupled and maintainable codebase.
 
 ### A. Application Layer (`Apps/`)
-This layer serves as the primary execution entry point for the `native-sizing` application. The `Apps/Sizing/SizingMain.cpp` file contains the `main()` function, responsible for initial application setup, command-line argument parsing, and orchestrating the invocation of the core business logic residing within the Controller Layer.
+This layer constitutes the primary execution entry point. The `Apps/Sizing/SizingMain.cpp` file contains the `main()` function, which is responsible for application initialization, command-line argument processing, and orchestrating the invocation of the Controller Layer.
 
 ### B. Controller Layer (`Sources/SizingController/`, `Headers/SizingController/`)
-The Controller Layer acts as the central coordination unit, managing the flow of data and execution within the application. Files such as `SizingMainCaller.cpp`, `LinuxSizingMainCaller.cpp`, and `WindowsSizingMainCaller.cpp` embody this layer. The `SizingMainCaller` class, analogous to a controller in an MVC framework, receives directives from the Application Layer. It then delegates tasks to the Model Layer for data processing and analysis, subsequently managing the output of results. The provision of platform-specific implementations (`LinuxSizingMainCaller`, `WindowsSizingMainCaller`) underscores the system's commitment to cross-platform compatibility.
+Functioning as the central orchestration unit, the Controller Layer manages the application's data flow and execution logic. This layer is embodied by classes such as `SizingMainCaller`, which receives directives from the Application Layer and delegates tasks to the Model Layer for data processing. The provision of platform-specific implementations, namely `LinuxSizingMainCaller` and `WindowsSizingMainCaller`, ensures cross-platform compatibility.
 
 ### C. Model Layer (`Models/`)
-The Model Layer is dedicated to data abstraction, processing, and encapsulation. It comprises specialized modules for handling various data types and operations:
-- **`Models/PCAP/`**: Contains the specific logic for parsing and interpreting PCAP file formats.
-- **`Models/FileParsers/`**: Provides generalized utilities for file parsing, potentially reusable across different data types.
-- **`Models/Commons/`**: Houses common data structures, utility functions, and interfaces shared across multiple model components.
-This modular design ensures that data manipulation logic is independent of the application's core business flow, facilitating isolated testing and modification.
+The Model Layer is responsible for data abstraction, processing, and encapsulation. It is composed of specialized modules:
+- **`Models/PCAP/`**: Implements the logic for parsing and interpreting PCAP file formats.
+- **`Models/FileParsers/`**: Provides generalized utilities for file parsing.
+- **`Models/Commons/`**: Contains common data structures, utility functions, and interfaces shared across the model components.
+This design ensures that data manipulation logic remains independent of the application's control flow.
 
 ### D. Configuration Management (`Settings/`)
-System parameters and operational settings are externalized and managed within the Configuration Management layer. This includes `.ini` files (e.g., `SizingMain.ini`) for application-specific parameters and `.json` files (e.g., `globalDependencies.json`) for broader system configurations or dependency definitions. This approach enables dynamic adjustment of application behavior without requiring recompilation, a critical feature for deployment flexibility.
+System parameters are externalized and managed within the `Settings/` directory. This includes `.ini` files for application-specific parameters (e.g., `SizingMain.ini`) and `.json` files for global configurations (e.g., `globalDependencies.json`). This approach permits the dynamic adjustment of application behavior without recompilation.
 
 ### E. Scripting Utilities (`Shells/`)
-Complementing the C++ codebase, a suite of shell scripts provides automated auxiliary functionalities, mirroring the role of command-line interfaces in framework-based systems. Notable scripts include:
-- **`iniParser.sh`**: Likely used to parse `.ini` configuration files, potentially converting them into C++-readable formats during the build process.
-- **`makeVersion.sh`**: Automates the generation of version information for the application.
-- **`installVendor.sh`**: Manages the installation and integration of third-party dependencies.
-These scripts streamline development, build, and deployment workflows.
+A suite of shell scripts provides auxiliary automation capabilities, including configuration parsing (`iniParser.sh`), version management (`makeVersion.sh`), and dependency installation (`installVendor.sh`). These scripts streamline the development and deployment workflows.
 
-### F. Build System (`CMakeLists.txt`, `Makefile`)
-The project leverages CMake for its build system, with `CMakeLists.txt` files distributed across various module directories to define a highly modular compilation process. The root `Makefile` typically provides a simplified interface for common build operations (e.g., `make all`, `make clean`), abstracting the underlying CMake commands.
+## III. Operational Workflow
 
-## III. Core Functional Workflow
+The standard operational sequence for a network sizing task is as follows:
 
-The typical operational sequence for a sizing task within `native-sizing` is as follows:
+1.  **Initiation**: The application is launched via its compiled executable or a `make` command.
+2.  **Configuration Loading**: The `SizingMain.cpp` module loads operational parameters from configuration files, specifying the target PCAP file and other analysis settings.
+3.  **Controller Instantiation**: The `main()` function instantiates the appropriate platform-specific `SizingMainCaller` object (`LinuxSizingMainCaller` or `WindowsSizingMainCaller`).
+4.  **Data Acquisition**: The `SizingMainCaller` invokes the PCAP parser from the Model Layer, supplying the input file path.
+5.  **Packet Processing**: The parser processes the network packets, extracting relevant data and transforming it into a structured format.
+6.  **Sizing Analysis**: The `SizingMainCaller` applies sizing algorithms to the structured data to compute metrics such as peak bandwidth, average utilization, and connection counts.
+7.  **Result Output**: The analysis results are formatted and persisted to files in the `Outputs/` directory.
 
-1.  **Initiation**: The application is launched, either directly via its executable in `Bin/` or through a build system command (e.g., `make run`).
-2.  **Configuration Loading**: Upon startup, the `SizingMain.cpp` module may invoke `iniParser.sh` to load operational parameters from `Settings/SizingMain.ini`. This includes specifying the target PCAP file path (e.g., `ExternalData/172.22.2.51_1521.v1.pcap`) and other analysis-specific settings.
-3.  **Controller Instantiation**: The `main()` function dynamically instantiates the appropriate `SizingMainCaller` object (e.g., `LinuxSizingMainCaller` or `WindowsSizingMainCaller`), based on the detected operating system.
-4.  **Data Acquisition**: The instantiated `SizingMainCaller` invokes the relevant parser from the `Models/PCAP/` module, providing the path to the input PCAP file.
-5.  **Packet Processing**: The PCAP parser systematically reads and processes network packets, extracting pertinent information (e.g., IP addresses, port numbers, payload sizes) and transforming it into a structured data representation.
-6.  **Sizing Analysis**: The `SizingMainCaller` then applies the core sizing algorithms to the structured data. This involves computing various metrics such as traffic peaks, average bandwidth utilization, connection counts, and other relevant indicators.
-7.  **Result Output**: Upon completion of the analysis, the `SizingMainCaller` formats the derived results and persists them to designated files within the `Outputs/` directory.
+## IV. Build and Environment
 
-## IV. Conclusion
+### A. Build System
+The project utilizes CMake for modular compilation, with `CMakeLists.txt` files distributed throughout the module directories. A root `Makefile` provides a high-level interface for common build operations.
 
-`native-sizing` exemplifies a modern approach to C++ application development, emphasizing modularity, clear architectural layering, and automation. Its framework-inspired design significantly enhances maintainability, facilitates independent module development and testing, and promotes scalability for complex network analysis tasks. This robust architecture positions `native-sizing` as an adaptable tool for evolving network infrastructure requirements.
+### B. System Requirements
+The project is supported on the following platforms:
+- Red Hat Enterprise Linux (RHEL)
+- Windows (via MSYS2/MinGW64)
 
-## Appendix: Directory Structure Overview
+### C. Software Prerequisites
+Development requires the following software packages:
+- `g++` (GCC 8.5.0 or later)
+- `gcc` (GCC 8.5.0 or later)
+- `GNU Make` 4.2.1 or later
+- `cmake` 3.20.2 or later
+- `jq` 1.6 or later
+- `unzip`
+- `GNU Awk` 4.2.1 or later
+- `git`
+
+### D. Compilation
+To compile the project, execute the following command from the root directory:
+```bash
+bash processMake.sh
+```
+
+## V. Conclusion
+
+The `native-sizing` project demonstrates a modern architectural approach to C++ application development. Its emphasis on modularity, clear architectural layering, and workflow automation results in a system that is maintainable, scalable, and adaptable. This robust architecture positions `native-sizing` as a capable tool for addressing complex network analysis requirements.
+
+## Appendix: Directory Structure
 
 - **`Apps/`**: Application entry points.
-- **`Bin/`**: (Ignored in analysis) Compiled executables.
-- **`build/`**: (Ignored in analysis) Intermediate build artifacts.
-- **`ExternalData/`**: External data sources, e.g., `.pcap` files for analysis.
+- **`Bin/`**: Compiled executables.
+- **`build/`**: Intermediate build artifacts.
+- **`ExternalData/`**: Static data assets for analysis (e.g., `.pcap` files).
 - **`googletest/`**: Google Test framework for unit testing.
-- **`Headers/`**: C++ header files (`.hpp`, `.h`) for module interfaces.
+- **`Headers/`**: C++ header files (`.hpp`, `.h`).
 - **`Logs/`**: Application log files.
-- **`Models/`**: Core modules for data processing and business logic.
+- **`Models/`**: Modules for data processing and business logic.
 - **`Outputs/`**: Directory for analysis results.
 - **`Settings/`**: Configuration files (`.ini`, `.json`).
 - **`Shells/`**: Automation and utility shell scripts.
-- **`Sources/`**: C++ source code implementation files (`.cpp`).
-- **`Tests/`**: Test cases for various modules.
+- **`Sources/`**: C++ source implementation files (`.cpp`).
+- **`Tests/`**: Test suites for project modules.
 - **`Vendors/`**: Third-party libraries and dependencies.
-- **`wiki/`**: Project documentation in Markdown format.
+- **`wiki/`**: Project documentation.
