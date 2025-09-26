@@ -15,7 +15,7 @@ The `native-sizing` system is decomposed into several distinct layers, each with
 ### A. Application Layer (`Apps/`)
 This layer constitutes the primary execution entry point. The `Apps/Sizing/SizingMain.cpp` file contains the `main()` function, which is responsible for application initialization, command-line argument processing, and orchestrating the invocation of the Controller Layer.
 
-### B. Controller Layer (`Sources/SizingController/`, `Headers/SizingController/`)
+### B. Controller Layer (`Sources/SizingControllers/`, `Headers/SizingControllers/`)
 Functioning as the central orchestration unit, the Controller Layer manages the application's data flow and execution logic. This layer is embodied by classes such as `SizingMainCaller`, which receives directives from the Application Layer and delegates tasks to the Model Layer for data processing. The provision of platform-specific implementations, namely `LinuxSizingMainCaller` and `WindowsSizingMainCaller`, ensures cross-platform compatibility.
 
 ### C. Model Layer (`Models/`)
